@@ -192,6 +192,9 @@ func (a *app) cmdUpload(ctx context.Context, args []string) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
+	if *maxFrames < 1 {
+		return errors.New("--max-frames must be at least 1")
+	}
 	if fs.NArg() != 1 {
 		return errors.New("usage: ak820 upload [flags] <image>")
 	}

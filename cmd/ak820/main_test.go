@@ -250,6 +250,20 @@ func TestBadDeviceFlag(t *testing.T) {
 	}
 }
 
+func TestUploadMaxFramesMustBePositive(t *testing.T) {
+	pic := testPNG(t)
+	for _, n := range []string{"0", "-1"} {
+		r := newRig(t, sonixUnit(t, "1-1", 0x800A))
+		code := r.a.run(context.Background(), []string{"upload", "--max-frames", n, pic})
+		if code != 1 || !strings.Contains(r.err.String(), "--max-frames") {
+			t.Errorf("max-frames=%s: exit %d err %q", n, code, r.err)
+		}
+		if r.n.opens != 0 || r.n.writes != 0 {
+			t.Errorf("max-frames=%s touched keyboard: opens %d writes %d", n, r.n.opens, r.n.writes)
+		}
+	}
+}
+
 func TestNoArgumentsStartsTheUI(t *testing.T) {
 	r := newRig(t, nil)
 	if code := r.a.run(context.Background(), nil); code != 0 || !r.uiCalled || r.uiAddr != "127.0.0.1:0" || r.uiNoOpen {
